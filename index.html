@@ -61,13 +61,32 @@ dialog{background:#1b100a;color:white;border:1px solid #9b702a;border-radius:18p
 <button class="btn" style="width:100%;margin-top:8px" type="submit">Send Booking on WhatsApp</button>
 </form></dialog>
 <footer>© 2026 Oram Brother's Chowmin Centre • Sarabahal Chowk</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBrmTYvjSUtAmJ2yGkIhECHF-ioTObrPJ0",
+  authDomain: "oram-brothers-chowmin-bdb59.firebaseapp.com",
+  databaseURL: "https://oram-brothers-chowmin-bdb59-default-rtdb.firebaseio.com",
+  projectId: "oram-brothers-chowmin-bdb59",
+  storageBucket: "oram-brothers-chowmin-bdb59.firebasestorage.app",
+  messagingSenderId: "533351968151",
+  appId: "1:533351968151:web:38d8d653906504a784a8d2",
+  measurementId: "G-SD2FV5Q183"
+};
+firebase.initializeApp(firebaseConfig);
+const shopDb=firebase.firestore();
+const shopSettingsRef=shopDb.collection('shop').doc('settings');
+let firebaseReady=false;
 const WHATSAPP='916372892830';
 // Add the shop's verified UPI ID here before enabling actual UPI payments.
 const SHOP_UPI_ID='6372892830-3@ybl';
 const DELIVERY_RADIUS_KM=10;
 let deliveryEnabled=localStorage.getItem('oramDeliveryEnabled')!=='false';
 let availability=JSON.parse(localStorage.getItem('oramMenuAvailability')||'{}');
+let applyingRemoteSettings=false;
+shopSettingsRef.onSnapshot(doc=>{if(!doc.exists)return;const data=doc.data()||{};applyingRemoteSettings=true;if(typeof data.deliveryEnabled==='boolean')deliveryEnabled=data.deliveryEnabled;if(data.availability&&typeof data.availability==='object')availability=data.availability;localStorage.setItem('oramDeliveryEnabled',String(deliveryEnabled));localStorage.setItem('oramMenuAvailability',JSON.stringify(availability));renderDeliveryState();renderMenu();renderOwnerControls();renderCart();applyingRemoteSettings=false;},err=>console.warn('Shop settings sync:',err.message));
+function saveShopSettings(){if(applyingRemoteSettings)return;shopSettingsRef.set({deliveryEnabled,availability,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(err=>console.warn('Settings sync failed:',err.message));}
 function renderDeliveryState(){
  const badge=document.getElementById('deliveryStatus');
  const toggle=document.getElementById('deliveryToggle');
@@ -79,9 +98,9 @@ function renderDeliveryState(){
  if(message)message.textContent=deliveryEnabled?'Home Delivery 5 ya usse zyada total plates/items par available hai. 1–4 items ke liye Shop Pickup.':'Home Delivery abhi OFF hai. Customer ko dukaan par aakar order lena padega.';
  updateOrderTypeOptions();
 }
-function toggleDelivery(){deliveryEnabled=!deliveryEnabled;localStorage.setItem('oramDeliveryEnabled',String(deliveryEnabled));renderDeliveryState();}
+function toggleDelivery(){deliveryEnabled=!deliveryEnabled;localStorage.setItem('oramDeliveryEnabled',String(deliveryEnabled));renderDeliveryState();saveShopSettings();}
 function itemAvailable(id){return availability[id]!==false;}
-function saveAvailability(id,checked){availability[id]=checked;localStorage.setItem('oramMenuAvailability',JSON.stringify(availability));renderMenu();renderOwnerControls();renderCart();}
+function saveAvailability(id,checked){availability[id]=checked;localStorage.setItem('oramMenuAvailability',JSON.stringify(availability));renderMenu();renderOwnerControls();renderCart();saveShopSettings();}
 function renderOwnerControls(){
  const host=document.getElementById('ownerMenuControls');if(!host)return;
  host.innerHTML=products.map(p=>`<label style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #614326;color:#fff"><span>${p.emoji} ${p.name}</span><span><input type="checkbox" ${itemAvailable(p.id)?'checked':''} onchange="saveAvailability('${p.id}',this.checked)"> Available</span></label>`).join('');
@@ -156,51 +175,5 @@ document.getElementById('checkoutForm').addEventListener('submit',e=>{
 window.addEventListener('DOMContentLoaded',()=>{renderDeliveryState();renderMenu();renderOwnerControls();renderCart();});renderDeliveryState();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;let b=document.createElement('button');b.className='btn gold';b.textContent='Install App';b.style.position='fixed';b.style.left='14px';b.style.bottom='16px';b.style.zIndex='9';b.onclick=async()=>{installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.remove()};document.body.appendChild(b)});
-</script>
- <script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyDjvGstokTqm45i1PPFV9gFUdhYnIFZ0xo",
-    authDomain: "oram-brothers.firebaseapp.com",
-    projectId: "oram-brothers",
-    storageBucket: "oram-brothers.firebasestorage.app",
-    messagingSenderId: "407979519662",
-    appId: "1:407979519662:web:00031a72ae796a132d873f",
-    measurementId: "G-L21KY00GFD"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
- </script>
- <script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyDjvGstokTqm45i1PPFV9gFUdhYnIFZ0xo",
-    authDomain: "oram-brothers.firebaseapp.com",
-    projectId: "oram-brothers",
-    storageBucket: "oram-brothers.firebasestorage.app",
-    messagingSenderId: "407979519662",
-    appId: "1:407979519662:web:fb8a92a371760d682d873f",
-    measurementId: "G-LPYXPPRTLP"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
 </script>
 </body></html>

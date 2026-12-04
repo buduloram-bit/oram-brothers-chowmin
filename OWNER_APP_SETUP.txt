@@ -1,0 +1,7 @@
+OWNER APP SETUP
+1. Upload all files in this folder to the same GitHub Pages site root.
+2. Owner page URL: https://buduloram-bit.github.io/oram-brothers-chowmin/owner.html
+3. Publish FIRESTORE_RULES.txt contents in Firestore Database > Rules.
+4. Firebase Authentication > Sign-in method: Email/Password enabled. Create the owner user manually; do not enable sign-up.
+5. Customer index.html reads shop/settings and updates when Owner changes availability or delivery.
+6. Both pages need internet access and Firebase SDK loads from gstatic.com.

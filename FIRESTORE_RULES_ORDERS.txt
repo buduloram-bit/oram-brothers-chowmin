@@ -1,0 +1,36 @@
+// Firebase Console > Firestore Database > Rules mein poora rules code paste karke Publish karein.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.token.email == 'buduloram@gmail.com';
+    }
+    match /shop/settings {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+    match /orders/{orderId} {
+      // Customer checkout: public can create only a new, bounded order.
+      allow create: if request.resource.data.keys().hasOnly([
+          'customerName','customerPhone','address','paymentMethod','items','total','status','createdAt'
+        ])
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() >= 1
+        && request.resource.data.customerName.size() <= 100
+        && request.resource.data.customerPhone is string
+        && request.resource.data.customerPhone.matches('^[0-9]{10}$')
+        && request.resource.data.address is string
+        && request.resource.data.address.size() >= 5
+        && request.resource.data.address.size() <= 500
+        && request.resource.data.paymentMethod in ['Cash on Delivery']
+        && request.resource.data.items is list
+        && request.resource.data.items.size() >= 1
+        && request.resource.data.items.size() <= 30
+        && request.resource.data.total is number
+        && request.resource.data.total > 0
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isOwner();
+    }
+  }
+}
